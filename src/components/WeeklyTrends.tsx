@@ -51,7 +51,7 @@ export function WeeklyTrends({ daily, prefs, historyOverride }: { daily: DailySt
     : insight.differenceMinutes > 0
       ? `You average +${insight.differenceMinutes} min more sleep on nights with a 15+ min wind-down.`
       : `You average ${Math.abs(insight.differenceMinutes)} min less sleep on nights with a 15+ min wind-down.`;
-  const color = water ? "var(--water)" : "var(--sleep)";
+  const color = water ? "var(--water)" : windDown ? "var(--energy)" : "var(--sleep)";
   const mutedColor = "var(--weekly-bar-muted)";
   const change = summary.changePercent === null ? null : Math.round(summary.changePercent);
   const TrendIcon = change === null || change === 0 ? Minus : change > 0 ? ArrowUpRight : ArrowDownRight;
@@ -109,7 +109,7 @@ export function WeeklyTrends({ daily, prefs, historyOverride }: { daily: DailySt
           <TabsTrigger value="all" className="min-h-11 whitespace-normal px-1 text-xs">All Metrics</TabsTrigger>
           <TabsTrigger value="water" className="h-auto min-h-11 min-w-0 flex-wrap gap-1 whitespace-normal px-1 text-xs data-[state=active]:text-water"><Droplet size={15} />Water (L)</TabsTrigger>
           <TabsTrigger value="sleep" className="h-auto min-h-11 min-w-0 flex-wrap gap-1 whitespace-normal px-1 text-xs data-[state=active]:text-sleep"><Moon size={15} />Sleep (Hours)</TabsTrigger>
-          <TabsTrigger value="windDown" className="h-auto min-h-11 min-w-0 whitespace-normal px-1 text-xs data-[state=active]:text-sleep">Wind-down (Min)</TabsTrigger>
+          <TabsTrigger value="windDown" className="h-auto min-h-11 min-w-0 whitespace-normal px-1 text-xs data-[state=active]:text-energy">Wind-down (Min)</TabsTrigger>
         </TabsList>
         <TabsContent value={selectedMetric} className="mt-5" aria-label={`${metric} weekly summary`}>
           <motion.div key={selectedMetric} initial={{ opacity: 0, y: reducedMotion ? 0 : 5 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reducedMotion ? 0.15 : 0.22 }}>
@@ -199,9 +199,9 @@ export function WeeklyTrends({ daily, prefs, historyOverride }: { daily: DailySt
       {/* === SECTION: Wind-Down Paired Insights === */}
       {/* Both eligibility rings and the unlocked comparison derive from the same selected-range next-day pairs; this region owns no separate log state. */}
       <div className="mt-4 border-t border-border pt-4" aria-labelledby="trend-insight-heading">
-        <h3 id="trend-insight-heading" className="flex items-center gap-2 text-sm font-medium"><Moon size={14} className="text-sleep" />Wind-down & sleep</h3>
+        <h3 id="trend-insight-heading" className="flex items-center gap-2 text-sm font-medium text-energy"><Moon size={14} />Wind-down & sleep</h3>
         {insight.differenceMinutes === null ? (
-          <div className="mt-3 rounded-xl border border-border bg-muted/40 p-4">
+          <div className="mt-3 rounded-xl border border-energy/30 bg-energy/5 p-4">
             <p className="text-xs font-medium">Not enough paired logs yet</p>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">A comparison needs at least two evenings with 15+ min wind-down and two shorter logged evenings, each followed by a next-day sleep log.</p>
             <PairedNightProgress longerCount={insight.longerCount} shorterCount={insight.shorterCount} />

@@ -16,7 +16,7 @@ export function PairedNightProgress({ longerCount, shorterCount }: { longerCount
         <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={2} aria-valuenow={completed} aria-valuetext={`${completed} of 2 paired nights logged`} className="size-10 shrink-0">
           <svg aria-hidden="true" viewBox="0 0 40 40" className="size-full -rotate-90" fill="none">
             <circle cx="20" cy="20" r="16" stroke="var(--weekly-bar-muted)" strokeWidth="4" />
-            <motion.circle cx="20" cy="20" r="16" pathLength={1} stroke="var(--primary)" strokeWidth="4" strokeLinecap="round"
+            <motion.circle cx="20" cy="20" r="16" pathLength={1} stroke="var(--energy)" strokeWidth="4" strokeLinecap="round"
               strokeDasharray="1 1" initial={false}
               animate={{ strokeDashoffset: 1 - progress, opacity: progress === 0 ? 0 : 1 }}
               transition={{ strokeDashoffset: { duration: reducedMotion ? 0 : 0.6, ease: "easeOut" }, opacity: { duration: 0.15 } }} />
