@@ -323,7 +323,9 @@ function Dashboard() {
       {/* === SECTION: Profile & Wind-Down Dialogs === */}
       {windDownOpen && <WindDownDrawer daily={activeDaily} onSave={(patch) => updateDailyLog(patch, playClick)} onClose={() => setWindDownOpen(false)} />}
       {profileOpen && (
-        <ProfileModal prefs={activePrefs} onSave={saveGoals} onLogout={logout} onClose={() => setProfileOpen(false)} />
+        <ProfileModal prefs={activePrefs} onSave={saveGoals} onLogout={logout} onClose={() => setProfileOpen(false)}
+          onResetDemo={() => { setDemoData((current) => current ? createDemoData() : null); toast("Demo data restored. Live logs are unchanged."); }}
+          onClearLocalData={() => { clearSession(); setProfileOpen(false); navigate({ to: "/" }); toast("All local NuTrace data cleared."); }} />
       )}
     </div>
   );

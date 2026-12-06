@@ -138,6 +138,7 @@ function Onboarding() {
           <Button variant="plain" onClick={completeSetup} className="btn-gradient h-auto min-h-11 rounded-2xl px-6 py-3 text-lg font-semibold">Complete Setup</Button>
         )}
       </footer>
+      {step === 2 && <p className="mt-3 text-xs leading-relaxed text-muted-foreground">Saved locally on this device. Manage or reset anytime in Settings → Data &amp; Storage.</p>}
     </div>
   );
 }

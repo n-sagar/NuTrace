@@ -67,7 +67,8 @@ function Landing() {
             <Link to="/onboarding">Get Started <ArrowRight aria-hidden="true" /></Link>
           </Button>
         </motion.div>
-        <p className="mt-6 text-sm text-muted-foreground">Already have an account? <Link to="/dashboard" className="text-foreground underline underline-offset-4">Log In</Link></p>
+        <p className="mt-3 text-center text-xs leading-relaxed text-muted-foreground">No account needed — your habits and logs stay privately in this browser’s local storage.</p>
+        <p className="mt-6 text-sm text-muted-foreground">Already tracking here? <Link to="/dashboard" className="text-foreground underline underline-offset-4">View Dashboard</Link></p>
       </div>
     </div>
   );

@@ -98,4 +98,49 @@ describe("Isolated populated dashboard demo", () => {
     fireEvent.click(screen.getByRole("button", { name: "Populated Demo" }));
     expect(screen.getByText("1.50L of 2L goal")).toBeInTheDocument();
   });
+
+  it("restores demo fixtures without changing any saved live data", async () => {
+    savePrefs({ ...defaultPrefs(), waterGoal: 2650, sleepGoal: 8.5 });
+    saveDaily({ ...loadDaily(), waterMl: 1750, sleepHours: 8.5 });
+    const Component = Route.options.component;
+    if (!Component) throw new Error("Dashboard component missing");
+    render(<Component />);
+    fireEvent.click(await screen.findByRole("button", { name: "Populated Demo" }));
+    const savedLiveData = { ...localStorage };
+    fireEvent.click(screen.getByRole("button", { name: "+500ml" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open account profile" }));
+    fireEvent.click(screen.getByRole("button", { name: "9h" }));
+    fireEvent.click(screen.getByRole("button", { name: "Reset Demo Data" }));
+    expect(screen.getByText("1.50L of 2L goal")).toBeInTheDocument();
+    expect(within(screen.getByRole("dialog")).getByRole("button", { name: "8h" })).toHaveAttribute("aria-pressed", "true");
+    expect({ ...localStorage }).toEqual(savedLiveData);
+    fireEvent.click(screen.getByRole("button", { name: "Close profile" }));
+    fireEvent.click(screen.getByRole("button", { name: "Live User" }));
+    expect(screen.getByText("1.75L of 2.65L goal")).toBeInTheDocument();
+  });
+
+  it("only erases all five NuTrace data categories after confirmation, leaving unrelated site data intact", async () => {
+    savePrefs({ ...defaultPrefs(), waterGoal: 2650, sleepGoal: 8.5 });
+    saveDaily({ ...loadDaily(), waterMl: 1750, sleepHours: 8.5 });
+    localStorage.setItem("nutrace.location", JSON.stringify({ mode: "manual", city: "London", timezone: "Europe/London" }));
+    localStorage.setItem("unrelated.preference", "keep");
+    const Component = Route.options.component;
+    if (!Component) throw new Error("Dashboard component missing");
+    render(<Component />);
+    fireEvent.click(await screen.findByRole("button", { name: "Open account profile" }));
+    const savedData = { ...localStorage };
+    fireEvent.click(screen.getByRole("button", { name: "Clear All Local Data" }));
+    fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+    expect({ ...localStorage }).toEqual(savedData);
+    fireEvent.click(screen.getByRole("button", { name: "Clear All Local Data" }));
+    fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Clear All Local Data" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    for (const key of ["nutrace.prefs", "nutrace.daily", "nutrace.history", "nutrace.momentum", "nutrace.location"]) {
+      expect(localStorage.getItem(key)).toBeNull();
+    }
+    expect(localStorage.getItem("unrelated.preference")).toBe("keep");
+    fireEvent.click(screen.getByRole("button", { name: "Populated Demo" }));
+    expect(screen.getByText("1.50L of 2L goal")).toBeInTheDocument();
+  });
 });

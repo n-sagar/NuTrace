@@ -8,7 +8,7 @@ function ProfileHarness() {
   const [open, setOpen] = useState(false);
   return <>
     <button id="profile-trigger" onClick={() => setOpen(true)}>Open account profile</button>
-    {open && <ProfileModal prefs={defaultPrefs()} onSave={vi.fn()} onLogout={vi.fn()} onClose={() => setOpen(false)} />}
+    {open && <ProfileModal prefs={defaultPrefs()} onSave={vi.fn()} onLogout={vi.fn()} onResetDemo={vi.fn()} onClearLocalData={vi.fn()} onClose={() => setOpen(false)} />}
   </>;
 }
 
