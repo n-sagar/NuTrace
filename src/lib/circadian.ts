@@ -30,7 +30,12 @@ function estimatedZonedTime(now: Date, offset: number, hour: number, timezone: s
   for (let i = 0; i < 3; i++) instant += wall.getTime() - zonedParts(new Date(instant), timezone);
   return new Date(instant);
 }
-export function nextSolarEvent(now: Date, coords: Coordinates | null, timezone?: string) {
+/** Fraction (0–1) of the wall-clock day elapsed at `date`, in `timezone` when given, else device-local. */
+export function dayFraction(date: Date, timezone?: string): number {
+  if (timezone && validTimezone(timezone)) return (((zonedParts(date, timezone) % 86400000) + 86400000) % 86400000) / 86400000;
+  return (date.getHours() * 3600 + date.getMinutes() * 60 + date.getSeconds()) / 86400;
+}
+export function nextSolarEvent(now: Date, coords: Coordinates | null, timezone?: string, kind?: "sunrise" | "sunset") {
   const events: { kind: "sunrise" | "sunset"; at: Date }[] = [];
   for (let offset = -1; offset <= 2; offset++) {
     const day = new Date(now);
@@ -47,7 +52,7 @@ export function nextSolarEvent(now: Date, coords: Coordinates | null, timezone?:
       events.push({ kind: "sunrise", at: dawn }, { kind: "sunset", at: dusk });
     }
   }
-  const next = events.filter((event) => Number.isFinite(event.at.getTime()) && event.at > now).sort((a, b) => a.at.getTime() - b.at.getTime())[0];
+  const next = events.filter((event) => (!kind || event.kind === kind) && Number.isFinite(event.at.getTime()) && event.at > now).sort((a, b) => a.at.getTime() - b.at.getTime())[0];
   if (!next) return null; // Polar day/night: don't invent a solar event.
   const minutes = Math.ceil((next.at.getTime() - now.getTime()) / 60000);
   return { ...next, countdown: `${Math.floor(minutes / 60)}h ${minutes % 60}m`, estimated: !coords };

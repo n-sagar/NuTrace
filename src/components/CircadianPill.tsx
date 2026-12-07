@@ -1,19 +1,19 @@
 /**
- * Dashboard sunrise/sunset widget with device-local GPS or manual timezone
+ * Dashboard day timeline (sunrise, sunset, midnight reset) plus location row. Sunrise/sunset widget with device-local GPS or manual timezone
  * preferences. Owns the clock, location form and request/status state, refreshes
  * saved choices across tabs and calculates events only after hydration. GPS is
  * explicitly requested; manual locations use labeled timezone-based estimates.
  */
 import { useEffect, useState } from "react";
-import { LocateFixed, Sunrise, Sunset } from "lucide-react";
+import { LocateFixed, Moon, Sun, Sunset } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { LOCATION_KEY, loadLocation, nextSolarEvent, saveLocation, validTimezone, type LocationPreference } from "@/lib/circadian";
+import { LOCATION_KEY, dayFraction, loadLocation, nextSolarEvent, saveLocation, validTimezone, type LocationPreference } from "@/lib/circadian";
 import { TimezoneCombobox } from "@/components/TimezoneCombobox";
 import { timezoneForCity } from "@/lib/timezones";
 
-export function CircadianPill() {
+export function CircadianPill({ resetCountdown }: { resetCountdown: string }) {
   const [now, setNow] = useState<Date | null>(null);
   const [preference, setPreference] = useState<LocationPreference | null>(null);
   const [open, setOpen] = useState(false);
@@ -36,8 +36,13 @@ export function CircadianPill() {
     return () => { clearInterval(timer); window.removeEventListener("storage", onStorage); };
   }, []);
   const gps = preference?.mode === "gps";
-  const event = now ? nextSolarEvent(now, gps ? preference.coords : null, preference?.mode === "manual" ? preference.timezone : undefined) : null;
-  const Icon = event?.kind === "sunrise" ? Sunrise : Sunset;
+  const coords = gps ? preference.coords : null;
+  const zone = preference?.mode === "manual" ? preference.timezone : undefined;
+  const sunrise = now ? nextSolarEvent(now, coords, zone, "sunrise") : null;
+  const sunset = now ? nextSolarEvent(now, coords, zone, "sunset") : null;
+  const pos = (date: Date | undefined) => date ? `${Math.min(96, Math.max(4, dayFraction(date, zone) * 100))}%` : undefined;
+  const nowPos = now ? pos(now) : undefined;
+  const summary = `Sunrise ${sunrise ? `in ${sunrise.countdown}` : "not expected soon"}, sunset ${sunset ? `in ${sunset.countdown}` : "not expected soon"}, daily reset at midnight in ${resetCountdown || "—"}.`;
   const apply = (value: LocationPreference) => {
     setPreference(value);
     setStatus(saveLocation(value) ? "Location preference saved on this device." : "Location selected, but this browser cannot save it for reloads.");
@@ -52,13 +57,30 @@ export function CircadianPill() {
       apply({ mode: "gps", coords: { latitude: position.coords.latitude, longitude: position.coords.longitude } });
     }, () => { setLocating(false); setStatus("Location unavailable. Your previous choice is unchanged; you can save a manual timezone instead."); }, { timeout: 10000, maximumAge: 3600000 });
   };
-  return <div className="circadian-glass flex flex-wrap items-center gap-2 border border-border px-3 py-2">
-    <Icon aria-hidden="true" size={19} className="shrink-0 text-energy" />
-    <div className="min-w-0 flex-1 text-xs">
-      <p>{event ? `${event.kind === "sunrise" ? "Sunrise" : "Sunset"} in ${event.countdown}` : now ? "No sunrise/sunset in the next 2 days" : "Sunrise / Sunset"}</p>
-      <span className={`mt-1 inline-flex rounded-full border border-border px-2 py-0.5 text-[11px] ${gps ? "text-trend-positive" : "text-muted-foreground"}`}>{gps ? "Hyper-local (GPS)" : "Manual / Estimated"}</span>
-      {!gps && <p className="mt-1 break-words text-muted-foreground">Estimated · 6am / 6pm{preference?.mode === "manual" ? ` · ${preference.city || preference.timezone}` : " local"}</p>}
+  return <div className="space-y-3">
+    {/* === Day timeline: decorative bar, readable labels below === */}
+    <div>
+      <p className="sr-only">{summary}</p>
+      <div aria-hidden="true" className="relative mx-2 mt-6 h-2.5 rounded-full" style={{ background: "var(--gradient-day)" }}>
+        {nowPos && <span className="absolute -top-6 -translate-x-1/2 text-[11px] font-medium text-foreground" style={{ left: nowPos }}>Now</span>}
+        {nowPos && <span className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-background bg-foreground" style={{ left: nowPos }} />}
+        {sunrise && <Sun size={16} className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 text-energy" style={{ left: pos(sunrise.at) }} />}
+        {sunset && <Sunset size={16} className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 text-energy" style={{ left: pos(sunset.at) }} />}
+        <span className="absolute -top-6 right-0 text-[11px] text-muted-foreground">Reset</span>
+        <Moon size={15} className="absolute right-0 top-1/2 translate-x-1/3 -translate-y-1/2 text-sleep" />
+      </div>
+      <div aria-hidden="true" className="mt-3 grid grid-cols-3 gap-2 text-xs text-muted-foreground">
+        <p><span className="block text-foreground">Sunrise</span>{sunrise ? `in ${sunrise.countdown}` : "—"}</p>
+        <p className="text-center"><span className="block text-foreground">Sunset</span>{sunset ? `in ${sunset.countdown}` : "—"}</p>
+        <p className="text-right"><span className="block text-foreground">Midnight reset</span>{resetCountdown ? `in ${resetCountdown}` : "—"}</p>
+      </div>
     </div>
+    {/* === Location row === */}
+    <div className="circadian-glass flex items-center gap-2 border border-border py-1.5 pl-4 pr-1.5">
+      <div className="min-w-0 flex-1 text-xs">
+        <p className={`font-medium ${gps ? "text-trend-positive" : "text-foreground"}`}>{gps ? "Hyper-local (GPS)" : "Manual / Estimated"}</p>
+        {!gps && <p className="break-words text-muted-foreground">Estimated · 6am / 6pm{preference?.mode === "manual" ? ` · ${preference.city || preference.timezone}` : " local"}</p>}
+      </div>
     <Popover open={open} onOpenChange={setOpen} modal>
       <PopoverTrigger asChild><Button variant="plain" aria-label="Choose sunrise and sunset location" title="Choose location" className="size-11 shrink-0 rounded-full"><LocateFixed size={17} /></Button></PopoverTrigger>
       <PopoverContent align="end" className="w-80 max-w-[calc(100vw-2rem)]" aria-label="Circadian location">
@@ -83,6 +105,7 @@ export function CircadianPill() {
         <p className="mt-2 text-xs text-muted-foreground" role="status">{status}</p>
       </PopoverContent>
     </Popover>
+    </div>
     {!open && <p className="sr-only" role="status">{status}</p>}
   </div>;
 }

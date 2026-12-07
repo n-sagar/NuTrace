@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Droplet, Moon, Minus, Plus, Watch, RefreshCw } from "lucide-react";
+import { Droplet, Moon, Minus, Plus, Watch } from "lucide-react";
 import { toast } from "sonner";
 import { loadPrefs, savePrefs, clearSession, defaultPrefs, subscribePrefs, type Prefs } from "@/lib/prefs";
 import { loadDaily, saveDaily, resetLiveLogs, dailySnapshot, timeToMidnight, playClick, playPop, playDroplet, MAX_WATER_ML, SYNCED_SLEEP, type DailyState, type SleepQuality } from "@/lib/daily";
@@ -168,12 +168,12 @@ function Dashboard() {
       </div>
       {/* === SECTION: Live User & Demo Controls === */}
       <div role="group" aria-label="Dashboard data mode" className="grid grid-cols-2 gap-1 rounded-full border border-border bg-muted/40 p-1">
-        {([false, true] as const).map((populated) => <Button key={String(populated)} variant="plain" aria-pressed={Boolean(demoData) === populated} onClick={() => switchMode(populated)} className={cn("min-h-11 rounded-full px-3 text-xs font-medium transition", Boolean(demoData) === populated ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}>
+        {([false, true] as const).map((populated) => <Button key={String(populated)} variant="plain" aria-pressed={Boolean(demoData) === populated} onClick={() => switchMode(populated)} className={cn("min-h-11 rounded-full px-3 text-xs font-medium transition", Boolean(demoData) === populated ? "border border-segment-active-border bg-segment-active text-foreground shadow-sm" : "border border-transparent text-segment-inactive hover:text-foreground")}>
           {populated ? "Populated Demo" : "Live User"}
         </Button>)}
       </div>
-      {demoData ? <p role="status" className="text-xs text-muted-foreground">Sample habit data · changes here won’t affect your live logs.</p> : (
-        <p className="text-xs text-muted-foreground">Tracking live in browser ·{" "}
+      {demoData ? <p role="status" className="text-xs text-muted-foreground">Sample habit data — changes here won’t affect your live logs.</p> : (
+        <p className="text-xs text-muted-foreground">Your personal browser logs — saved locally on this device ·{" "}
           <AlertDialog>
             <AlertDialogTrigger asChild>
               <Button variant="plain" onClick={playClick} className="relative h-auto min-h-0 px-1 py-0 align-middle text-xs text-muted-foreground underline underline-offset-4 after:absolute after:-inset-y-3 after:content-[''] hover:text-foreground">Reset logs</Button>
@@ -193,12 +193,7 @@ function Dashboard() {
       )}
       {/* === SECTION: Greeting, Circadian Location & Daily Reset === */}
       <p className="text-sm text-muted-foreground">Hey {activePrefs.name}, hope you're doing well</p>
-      <CircadianPill />
-
-      <div className="flex items-center gap-2 rounded-2xl border border-border bg-card px-4 py-3 text-xs text-muted-foreground">
-        <RefreshCw size={13} className="text-water" />
-        Next reset in <span className="font-mono text-foreground">{resetCountdown}</span> at midnight
-      </div>
+      <CircadianPill resetCountdown={resetCountdown} />
 
       {/* === SECTION: Top Goal Summary === */}
       <div className="grid grid-cols-2 gap-4 rounded-2xl border border-border bg-card p-5">

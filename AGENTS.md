@@ -26,3 +26,4 @@
 - Format chart Y-axis ticks with the active metric's unit (percent for normalized comparisons) and reserve axis width; this prevents ambiguous or clipped labels.
 - Keep populated-demo fixtures and edits in separate in-memory dashboard state, passing history and momentum explicitly to views; demo switching must never write to or replace live habit/profile storage.
 - Keep Data & Storage actions in the account dialog with dashboard-owned callbacks: demo reset restores only in-memory fixtures, and confirmed local erasure uses the shared session-clear helper so all saved NuTrace keys and subscribed views reset together.
+- Circadian day timeline bar is decorative (aria-hidden); countdowns stay as real text plus an sr-only summary so the visual stays accessible.

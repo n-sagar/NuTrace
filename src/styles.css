@@ -24,6 +24,9 @@
   --color-energy: var(--energy);
   --color-weekly-bar-muted: var(--weekly-bar-muted);
   --color-trend-positive: var(--trend-positive);
+  --color-segment-active: var(--segment-active);
+  --color-segment-active-border: var(--segment-active-border);
+  --color-segment-inactive: var(--segment-inactive);
   --font-display: "DM Serif Display", serif;
   --font-mono: "JetBrains Mono", monospace;
   --font-sans: "DM Sans", sans-serif;
@@ -95,6 +98,10 @@
   --energy: oklch(0.82 0.13 90);
   --weekly-bar-muted: oklch(0.43 0.035 255);
   --trend-positive: oklch(0.76 0.15 155);
+  --segment-active: oklch(0.31 0.035 268);
+  --segment-active-border: oklch(1 0 0 / 18%);
+  --segment-inactive: oklch(0.68 0.03 265);
+  --gradient-day: linear-gradient(90deg, var(--water) 0%, oklch(0.72 0.1 220) 30%, oklch(0.72 0.14 60) 65%, oklch(0.35 0.05 280) 88%, oklch(0.22 0.03 270) 100%);
   --circadian-glass: oklch(0.21 0.025 265 / 75%);
   --radius-circadian: 20px;
   --welcome-ambient: radial-gradient(ellipse at 20% 20%, color-mix(in oklab, var(--water) 5%, transparent), transparent 65%), radial-gradient(ellipse at 90% 80%, color-mix(in oklab, var(--sleep) 5%, transparent), transparent 65%);
