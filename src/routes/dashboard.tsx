@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Droplet, Moon, Minus, Plus, Watch } from "lucide-react";
+import { Droplet, Moon, Minus, Plus, UserRound, Watch } from "lucide-react";
 import { toast } from "sonner";
 import { loadPrefs, savePrefs, clearSession, defaultPrefs, subscribePrefs, type Prefs } from "@/lib/prefs";
 import { loadDaily, saveDaily, resetLiveLogs, dailySnapshot, timeToMidnight, playClick, playPop, playDroplet, MAX_WATER_ML, SYNCED_SLEEP, type DailyState, type SleepQuality } from "@/lib/daily";
@@ -164,7 +164,7 @@ function Dashboard() {
       {/* === SECTION: App Header & Account Trigger === */}
       <div className="flex items-center justify-between">
         <h1 className="font-mono text-xl">NuTrace</h1>
-        <Button variant="plain" id="profile-trigger" aria-label="Open account profile" aria-haspopup="dialog" aria-expanded={profileOpen} onClick={() => setProfileOpen(true)} className="min-h-11 min-w-11 rounded-full text-2xl transition hover:scale-110">{activePrefs.avatar}</Button>
+        <Button variant="plain" id="profile-trigger" aria-label="Open account profile" aria-haspopup="dialog" aria-expanded={profileOpen} onClick={() => setProfileOpen(true)} className="size-11 rounded-full border border-border bg-card text-foreground hover:bg-muted"><UserRound size={20} strokeWidth={2} aria-hidden="true" /></Button>
       </div>
       {/* === SECTION: Live User & Demo Controls === */}
       <div role="group" aria-label="Dashboard data mode" className="grid grid-cols-2 gap-1 rounded-full border border-border bg-muted/40 p-1">

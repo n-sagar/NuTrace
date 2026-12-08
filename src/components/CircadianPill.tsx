@@ -5,7 +5,7 @@
  * explicitly requested; manual locations use labeled timezone-based estimates.
  */
 import { useEffect, useState } from "react";
-import { LocateFixed, Moon, Sun, Sunset } from "lucide-react";
+import { LocateFixed, Moon, Sunrise, Sunset } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -61,18 +61,14 @@ export function CircadianPill({ resetCountdown }: { resetCountdown: string }) {
     {/* === Day timeline: decorative bar, readable labels below === */}
     <div>
       <p className="sr-only">{summary}</p>
-      <div aria-hidden="true" className="relative mx-2 mt-6 h-2.5 rounded-full" style={{ background: "var(--gradient-day)" }}>
-        {nowPos && <span className="absolute -top-6 -translate-x-1/2 text-[11px] font-medium text-foreground" style={{ left: nowPos }}>Now</span>}
+      <div aria-hidden="true" className="relative mx-2 mt-8 h-2.5 rounded-full" style={{ background: "var(--gradient-day)" }}>
+        {nowPos && <span className="absolute -top-7 -translate-x-1/2 whitespace-nowrap px-1 text-xs font-medium leading-4 text-foreground" style={{ left: `clamp(1.25rem, ${nowPos}, calc(100% - 1.25rem))` }}>Now</span>}
         {nowPos && <span className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-background bg-foreground" style={{ left: nowPos }} />}
-        {sunrise && <Sun size={16} className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 text-energy" style={{ left: pos(sunrise.at) }} />}
-        {sunset && <Sunset size={16} className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 text-energy" style={{ left: pos(sunset.at) }} />}
-        <span className="absolute -top-6 right-0 text-[11px] text-muted-foreground">Reset</span>
-        <Moon size={15} className="absolute right-0 top-1/2 translate-x-1/3 -translate-y-1/2 text-sleep" />
       </div>
       <div aria-hidden="true" className="mt-3 grid grid-cols-3 gap-2 text-xs text-muted-foreground">
-        <p><span className="block text-foreground">Sunrise</span>{sunrise ? `in ${sunrise.countdown}` : "—"}</p>
-        <p className="text-center"><span className="block text-foreground">Sunset</span>{sunset ? `in ${sunset.countdown}` : "—"}</p>
-        <p className="text-right"><span className="block text-foreground">Midnight reset</span>{resetCountdown ? `in ${resetCountdown}` : "—"}</p>
+        <div className="flex min-w-0 flex-col items-center gap-1 text-center"><Sunrise size={18} strokeWidth={2} className="shrink-0 text-energy" /><p><span className="block text-foreground">Sunrise</span>{sunrise ? `in ${sunrise.countdown}` : "—"}</p></div>
+        <div className="flex min-w-0 flex-col items-center gap-1 text-center"><Sunset size={18} strokeWidth={2} className="shrink-0 text-energy" /><p><span className="block text-foreground">Sunset</span>{sunset ? `in ${sunset.countdown}` : "—"}</p></div>
+        <div className="flex min-w-0 flex-col items-center gap-1 text-center"><Moon size={18} strokeWidth={2} className="shrink-0 text-sleep" /><p><span className="block text-foreground">Midnight reset</span>{resetCountdown ? `in ${resetCountdown}` : "—"}</p></div>
       </div>
     </div>
     {/* === Location row === */}

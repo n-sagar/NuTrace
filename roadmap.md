@@ -29,3 +29,4 @@
 - [x] Add confirmed live-log reset, unified sleep targets, and momentum-day guidance; verify demo isolation.
 - [x] Match Wind-down filters, bars, insight accents and paired-night rings to the yellow All Metrics series without changing data or layout.
 - [x] Add compact welcome/setup storage notes and Settings Data & Storage disclosures with isolated demo reset and confirmed local erasure; test and verify mobile flow.
+- [x] Refine timeline Now spacing, aligned milestone icons and the header account icon; verify narrow-screen spacing and unchanged controls.
