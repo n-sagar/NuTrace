@@ -30,3 +30,5 @@
 - [x] Match Wind-down filters, bars, insight accents and paired-night rings to the yellow All Metrics series without changing data or layout.
 - [x] Add compact welcome/setup storage notes and Settings Data & Storage disclosures with isolated demo reset and confirmed local erasure; test and verify mobile flow.
 - [x] Refine timeline Now spacing, aligned milestone icons and the header account icon; verify narrow-screen spacing and unchanged controls.
+
+- [x] Fix mobile location clipping with a safe-area bottom sheet and backdrop; verify timezone selection, dismissal and desktop behavior.

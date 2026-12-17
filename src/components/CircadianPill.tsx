@@ -3,9 +3,11 @@
  * preferences. Owns the clock, location form and request/status state, refreshes
  * saved choices across tabs and calculates events only after hydration. GPS is
  * explicitly requested; manual locations use labeled timezone-based estimates.
+ * Mobile controls use a viewport-fixed dialog; desktop retains an anchored popover.
  */
 import { useEffect, useState } from "react";
-import { LocateFixed, Moon, Sunrise, Sunset } from "lucide-react";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { LocateFixed, Moon, Sunrise, Sunset, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -17,6 +19,14 @@ export function CircadianPill({ resetCountdown }: { resetCountdown: string }) {
   const [now, setNow] = useState<Date | null>(null);
   const [preference, setPreference] = useState<LocationPreference | null>(null);
   const [open, setOpen] = useState(false);
+  const [mobile, setMobile] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 640px)");
+    const update = () => setMobile(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
   const [city, setCity] = useState("");
   const [timezone, setTimezone] = useState("");
   const [locating, setLocating] = useState(false);
@@ -57,6 +67,28 @@ export function CircadianPill({ resetCountdown }: { resetCountdown: string }) {
       apply({ mode: "gps", coords: { latitude: position.coords.latitude, longitude: position.coords.longitude } });
     }, () => { setLocating(false); setStatus("Location unavailable. Your previous choice is unchanged; you can save a manual timezone instead."); }, { timeout: 10000, maximumAge: 3600000 });
   };
+  const locationTrigger = <Button variant="plain" aria-label="Choose sunrise and sunset location" title="Choose location" className="size-11 shrink-0 rounded-full"><LocateFixed size={17} /></Button>;
+  const locationForm = <>
+        {mobile ? <DialogPrimitive.Title className="pr-12 font-medium">Sunrise & sunset location</DialogPrimitive.Title> : <h2 className="font-medium">Sunrise & sunset location</h2>}
+        <Button variant="outline" disabled={locating} onClick={locate} className="mt-3 min-h-11 w-full"><LocateFixed size={16} />{locating ? "Finding location…" : "Enable browser location"}</Button>
+        <p className="mt-2 text-xs text-muted-foreground">GPS coordinates stay on this device.</p>
+        <form className="mt-4 grid gap-3" onSubmit={(e) => {
+          e.preventDefault();
+          if (!validTimezone(timezone.trim())) { setStatus("Enter a valid timezone, such as Europe/London."); return; }
+          apply({ mode: "manual", city: city.trim(), timezone: timezone.trim() });
+        }}>
+          <div><label htmlFor="circadian-city" className="text-xs">City (optional)</label><Input id="circadian-city" className="mt-1 min-h-11" value={city} maxLength={100} onChange={(e) => {
+            const name = e.target.value; setCity(name);
+            const matched = timezoneForCity(name);
+            if (matched) { setTimezone(matched); setStatus(`Timezone matched to ${matched}.`); }
+            else setStatus(name.trim() ? "City not recognized yet. Your selected timezone is unchanged." : "");
+          }} placeholder="Los Angeles" /></div>
+          <div><label htmlFor="circadian-timezone" className="text-xs">Timezone</label><TimezoneCombobox value={timezone} onChange={(value) => { setTimezone(value); setStatus("Timezone selected."); }} /></div>
+          <p id="timezone-note" className="text-xs text-muted-foreground">Manual times are 6am / 6pm estimates in the selected timezone, not calculated solar times.</p>
+          <Button type="submit" className="min-h-11">Save manual location</Button>
+        </form>
+        <p className="mt-2 text-xs text-muted-foreground" role="status">{status}</p>
+  </>;
   return <div className="space-y-3">
     {/* === Day timeline: decorative bar, readable labels below === */}
     <div>
@@ -77,30 +109,21 @@ export function CircadianPill({ resetCountdown }: { resetCountdown: string }) {
         <p className={`font-medium ${gps ? "text-trend-positive" : "text-foreground"}`}>{gps ? "Hyper-local (GPS)" : "Manual / Estimated"}</p>
         {!gps && <p className="break-words text-muted-foreground">Estimated · 6am / 6pm{preference?.mode === "manual" ? ` · ${preference.city || preference.timezone}` : " local"}</p>}
       </div>
-    <Popover open={open} onOpenChange={setOpen} modal>
-      <PopoverTrigger asChild><Button variant="plain" aria-label="Choose sunrise and sunset location" title="Choose location" className="size-11 shrink-0 rounded-full"><LocateFixed size={17} /></Button></PopoverTrigger>
-      <PopoverContent align="end" className="w-80 max-w-[calc(100vw-2rem)]" aria-label="Circadian location">
-        <h2 className="font-medium">Sunrise & sunset location</h2>
-        <Button variant="outline" disabled={locating} onClick={locate} className="mt-3 min-h-11 w-full"><LocateFixed size={16} />{locating ? "Finding location…" : "Enable browser location"}</Button>
-        <p className="mt-2 text-xs text-muted-foreground">GPS coordinates stay on this device.</p>
-        <form className="mt-4 grid gap-3" onSubmit={(e) => {
-          e.preventDefault();
-          if (!validTimezone(timezone.trim())) { setStatus("Enter a valid timezone, such as Europe/London."); return; }
-          apply({ mode: "manual", city: city.trim(), timezone: timezone.trim() });
-        }}>
-          <div><label htmlFor="circadian-city" className="text-xs">City (optional)</label><Input id="circadian-city" className="mt-1 min-h-11" value={city} maxLength={100} onChange={(e) => {
-            const name = e.target.value; setCity(name);
-            const matched = timezoneForCity(name);
-            if (matched) { setTimezone(matched); setStatus(`Timezone matched to ${matched}.`); }
-            else setStatus(name.trim() ? "City not recognized yet. Your selected timezone is unchanged." : "");
-          }} placeholder="Los Angeles" /></div>
-          <div><label htmlFor="circadian-timezone" className="text-xs">Timezone</label><TimezoneCombobox value={timezone} onChange={(value) => { setTimezone(value); setStatus("Timezone selected."); }} /></div>
-          <p id="timezone-note" className="text-xs text-muted-foreground">Manual times are 6am / 6pm estimates in the selected timezone, not calculated solar times.</p>
-          <Button type="submit" className="min-h-11">Save manual location</Button>
-        </form>
-        <p className="mt-2 text-xs text-muted-foreground" role="status">{status}</p>
+    {mobile ? <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
+      <DialogPrimitive.Trigger asChild>{locationTrigger}</DialogPrimitive.Trigger>
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-background/80" />
+        <DialogPrimitive.Content aria-label="Circadian location" aria-describedby={undefined} className="fixed left-4 right-4 z-50 max-h-[75dvh] overflow-y-auto rounded-2xl border border-border bg-popover p-4 text-popover-foreground shadow-lg" style={{ bottom: "max(1rem, env(safe-area-inset-bottom))" }}>
+          <DialogPrimitive.Close asChild><Button variant="plain" aria-label="Close location" className="absolute right-2 top-2 size-11"><X size={18} /></Button></DialogPrimitive.Close>
+          {locationForm}
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root> : <Popover open={open} onOpenChange={setOpen} modal>
+      <PopoverTrigger asChild>{locationTrigger}</PopoverTrigger>
+      <PopoverContent align="end" collisionPadding={16} className="w-80 max-w-[calc(100vw-2rem)] max-h-[var(--radix-popover-content-available-height)] overflow-y-auto" aria-label="Circadian location">
+        {locationForm}
       </PopoverContent>
-    </Popover>
+    </Popover>}
     </div>
     {!open && <p className="sr-only" role="status">{status}</p>}
   </div>;
