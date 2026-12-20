@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { LOCATION_KEY, dayFraction, loadLocation, nextSolarEvent, saveLocation, validTimezone, type LocationPreference } from "@/lib/circadian";
 import { TimezoneCombobox } from "@/components/TimezoneCombobox";
-import { timezoneForCity } from "@/lib/timezones";
+import { cityTimezoneMismatch, timezoneForCity } from "@/lib/timezones";
 
 export function CircadianPill({ resetCountdown }: { resetCountdown: string }) {
   const [now, setNow] = useState<Date | null>(null);
@@ -31,6 +31,7 @@ export function CircadianPill({ resetCountdown }: { resetCountdown: string }) {
   const [timezone, setTimezone] = useState("");
   const [locating, setLocating] = useState(false);
   const [status, setStatus] = useState("");
+  const timezoneMismatch = cityTimezoneMismatch(city, timezone);
   useEffect(() => {
     setNow(new Date());
     const refresh = () => {
@@ -77,19 +78,25 @@ export function CircadianPill({ resetCountdown }: { resetCountdown: string }) {
           if (!validTimezone(timezone.trim())) { setStatus("Enter a valid timezone, such as Europe/London."); return; }
           apply({ mode: "manual", city: city.trim(), timezone: timezone.trim() });
         }}>
-          <div><label htmlFor="circadian-city" className="text-xs">City (optional)</label><Input id="circadian-city" className="mt-1 min-h-11" value={city} maxLength={100} onChange={(e) => {
+          {/* Dec 2026 research: a sample city looked like a saved city and undermined timezone trust. */}
+          <div><label htmlFor="circadian-city" className="text-xs">City (optional)</label><Input id="circadian-city" aria-describedby={timezoneMismatch ? "city-timezone-warning" : undefined} className="mt-1 min-h-11" value={city} maxLength={100} onChange={(e) => {
             const name = e.target.value; setCity(name);
             const matched = timezoneForCity(name);
             if (matched) { setTimezone(matched); setStatus(`Timezone matched to ${matched}.`); }
             else setStatus(name.trim() ? "City not recognized yet. Your selected timezone is unchanged." : "");
-          }} placeholder="Los Angeles" /></div>
+          }} placeholder="Enter your city (optional)" /></div>
           <div><label htmlFor="circadian-timezone" className="text-xs">Timezone</label><TimezoneCombobox value={timezone} onChange={(value) => { setTimezone(value); setStatus("Timezone selected."); }} /></div>
+          {/* Dec 2026 research: flag manual overrides that visibly conflict with a recognizable city. */}
+          {timezoneMismatch && <div className="rounded-xl border border-energy/30 bg-energy/5 p-3">
+            <p id="city-timezone-warning" role="status" className="text-xs leading-relaxed text-foreground">{city.trim()} is usually {timezoneMismatch.label.replace(/\s*\([^)]*\)/g, "")} — update timezone?</p>
+            <Button type="button" variant="outline" className="mt-2 h-auto min-h-11 w-full whitespace-normal text-xs" onClick={() => { setTimezone(timezoneMismatch.value); setStatus(`Timezone updated to ${timezoneMismatch.label}.`); }}>Use {timezoneMismatch.label.replace(/\s*\([^)]*\)/g, "")}</Button>
+          </div>}
           <p id="timezone-note" className="text-xs text-muted-foreground">Manual times are 6am / 6pm estimates in the selected timezone, not calculated solar times.</p>
           <Button type="submit" className="min-h-11">Save manual location</Button>
         </form>
         <p className="mt-2 text-xs text-muted-foreground" role="status">{status}</p>
   </>;
-  return <div className="space-y-3">
+  return <div className="space-y-4 md:space-y-3">
     {/* === Day timeline: decorative bar, readable labels below === */}
     <div>
       <p className="sr-only">{summary}</p>
@@ -97,10 +104,11 @@ export function CircadianPill({ resetCountdown }: { resetCountdown: string }) {
         {nowPos && <span className="absolute -top-7 -translate-x-1/2 whitespace-nowrap px-1 text-xs font-medium leading-4 text-foreground" style={{ left: `clamp(1.25rem, ${nowPos}, calc(100% - 1.25rem))` }}>Now</span>}
         {nowPos && <span className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-background bg-foreground" style={{ left: nowPos }} />}
       </div>
-      <div aria-hidden="true" className="mt-3 grid grid-cols-3 gap-2 text-xs text-muted-foreground">
-        <div className="flex min-w-0 flex-col items-center gap-1 text-center"><Sunrise size={18} strokeWidth={2} className="shrink-0 text-energy" /><p><span className="block text-foreground">Sunrise</span>{sunrise ? `in ${sunrise.countdown}` : "—"}</p></div>
-        <div className="flex min-w-0 flex-col items-center gap-1 text-center"><Sunset size={18} strokeWidth={2} className="shrink-0 text-energy" /><p><span className="block text-foreground">Sunset</span>{sunset ? `in ${sunset.countdown}` : "—"}</p></div>
-        <div className="flex min-w-0 flex-col items-center gap-1 text-center"><Moon size={18} strokeWidth={2} className="shrink-0 text-sleep" /><p><span className="block text-foreground">Midnight reset</span>{resetCountdown ? `in ${resetCountdown}` : "—"}</p></div>
+      {/* Dec 2026 research: mobile icons and labels felt cramped; separate them and shorten Reset below 400px. */}
+      <div aria-hidden="true" className="mt-4 grid grid-cols-3 gap-3 text-xs leading-relaxed text-muted-foreground md:mt-3 md:gap-2">
+        <div className="flex min-w-0 flex-col items-center gap-2 text-center md:gap-1"><Sunrise size={18} strokeWidth={2} className="shrink-0 text-energy" /><p><span className="block font-medium text-foreground">Sunrise</span>{sunrise ? `in ${sunrise.countdown}` : "—"}</p></div>
+        <div className="flex min-w-0 flex-col items-center gap-2 text-center md:gap-1"><Sunset size={18} strokeWidth={2} className="shrink-0 text-energy" /><p><span className="block font-medium text-foreground">Sunset</span>{sunset ? `in ${sunset.countdown}` : "—"}</p></div>
+        <div className="flex min-w-0 flex-col items-center gap-2 text-center md:gap-1"><Moon size={18} strokeWidth={2} className="shrink-0 text-sleep" /><p><span className="block font-medium text-foreground"><span className="min-[400px]:hidden">Reset</span><span className="hidden min-[400px]:inline">Midnight reset</span></span>{resetCountdown ? `in ${resetCountdown}` : "—"}</p></div>
       </div>
     </div>
     {/* === Location row === */}

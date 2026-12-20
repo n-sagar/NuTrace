@@ -39,6 +39,21 @@ export function timezoneForCity(city: string): string | null {
   const first = candidates[0];
   return first && first.score <= (normalized.length >= 10 ? 2 : 1) && first.score < (candidates[1]?.score ?? Infinity) ? first.value : null;
 }
+/** Warn only for known cities with different seasonal clock offsets, not equivalent timezone aliases. */
+export function cityTimezoneMismatch(city: string, selectedTimezone: string): TimezoneOption | null {
+  const expected = TIMEZONES.find((option) => option.value === timezoneForCity(city));
+  if (!expected || !selectedTimezone || expected.value === selectedTimezone) return null;
+  try {
+    const expectedClock = new Intl.DateTimeFormat("en", { timeZone: expected.value, timeZoneName: "longOffset" });
+    const selectedClock = new Intl.DateTimeFormat("en", { timeZone: selectedTimezone, timeZoneName: "longOffset" });
+    const year = new Date().getUTCFullYear();
+    const offset = (clock: Intl.DateTimeFormat, date: Date) => clock.formatToParts(date).find((part) => part.type === "timeZoneName")?.value;
+    return [0, 3, 6, 9].some((month) => {
+      const date = new Date(Date.UTC(year, month, 15, 12));
+      return offset(expectedClock, date) !== offset(selectedClock, date);
+    }) ? expected : null;
+  } catch { return null; }
+}
 export function timezoneOptions(): TimezoneOption[] {
   const intl = Intl as typeof Intl & { supportedValuesOf?: (key: string) => string[] };
   const known = new Set(TIMEZONES.map((zone) => zone.value));

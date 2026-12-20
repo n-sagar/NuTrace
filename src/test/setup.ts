@@ -5,6 +5,13 @@ Object.defineProperty(window, "scrollTo", {
   value: () => {},
 });
 
+// jsdom has no scrolling layout; searchable timezone options still call this browser API.
+Object.defineProperty(HTMLElement.prototype, "scrollIntoView", {
+  configurable: true,
+  writable: true,
+  value: () => {},
+});
+
 class ResizeObserverStub {
   observe() {}
   unobserve() {}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { comparisonRows, sampleConfidence, trendDates } from "@/lib/trend-ranges";
-import { timezoneForCity } from "@/lib/timezones";
+import { cityTimezoneMismatch, timezoneForCity } from "@/lib/timezones";
 import { summarizeWeek, windDownInsight, type DaySnapshot } from "@/lib/weekly";
 const now = new Date(2026, 10, 5, 12);
 const today: DaySnapshot = { date: "2026-11-05", waterMl: 2500, sleepHours: 8, windDownMinutes: 15 };
@@ -12,6 +12,19 @@ describe("Timezone city matching", () => {
     expect(timezoneForCity("San Francsco")).toBe("America/Los_Angeles");
   });
   it("does not infer an unknown or incomplete city", () => { expect(timezoneForCity("Springfield")).toBeNull(); expect(timezoneForCity("San")).toBeNull(); });
+  it("flags a recognizable city paired with a conflicting timezone", () => {
+    expect(cityTimezoneMismatch("Los Angeles", "America/New_York")?.value).toBe("America/Los_Angeles");
+    expect(cityTimezoneMismatch("Chicago", "America/Los_Angeles")?.value).toBe("America/Chicago");
+  });
+  it("does not warn for a matching timezone or an unknown city", () => {
+    expect(cityTimezoneMismatch("Los Angeles", "America/Los_Angeles")).toBeNull();
+    expect(cityTimezoneMismatch("Springfield", "America/New_York")).toBeNull();
+    expect(cityTimezoneMismatch("", "America/New_York")).toBeNull();
+  });
+  it("does not mistake equivalent timezone clocks for a conflict", () => {
+    expect(cityTimezoneMismatch("New York", "America/Toronto")).toBeNull();
+    expect(cityTimezoneMismatch("Los Angeles", "US/Pacific")).toBeNull();
+  });
 });
 describe("Trend ranges", () => {
   it("includes exactly seven local days", () => { expect(trendDates("7", "", "", now)).toEqual(["2026-10-30", "2026-10-31", "2026-11-01", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05"]); });

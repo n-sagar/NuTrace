@@ -200,10 +200,11 @@ function Dashboard() {
       {/* === SECTION: Habit Tracking — Water Card === */}
       {/* Logged milliliters and the active water goal drive the ring; all controls delegate to the shared page update path. */}
       <div className="order-1 rounded-2xl border border-border bg-card p-5 md:order-2">
-        <div className="flex items-center justify-between">
+        {/* Dec 2026 research: give habit titles and status badges distinct space on narrow screens. */}
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
           <h2 className="text-muted-foreground">Water</h2>
           {activeDaily.waterMl >= activePrefs.waterGoal && (
-            <span className="rounded-full border border-water bg-water/15 px-3 py-1 text-xs font-semibold text-water">Goal Met! 🎉</span>
+            <span className="shrink-0 whitespace-nowrap rounded-full border border-water bg-water/15 px-3 py-1.5 text-xs font-semibold leading-relaxed text-water">Goal Met! 🎉</span>
           )}
         </div>
         <div className="relative mx-auto my-3 grid size-44 place-items-center md:my-4 md:size-52">
