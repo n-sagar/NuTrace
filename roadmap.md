@@ -32,3 +32,5 @@
 - [x] Refine timeline Now spacing, aligned milestone icons and the header account icon; verify narrow-screen spacing and unchanged controls.
 
 - [x] Fix mobile location clipping with a safe-area bottom sheet and backdrop; verify timezone selection, dismissal and desktop behavior.
+
+- [x] Put water logging first on mobile, label presets and adjustments, compact location, and verify spacing and unchanged logging.

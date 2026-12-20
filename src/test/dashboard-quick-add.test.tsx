@@ -31,4 +31,21 @@ describe("Dashboard water presets", () => {
     await waitFor(() => expect(loadDaily().waterMl).toBe(6000));
     for (const label of ["+250ml", "+500ml", "+1L"]) expect(screen.getByRole("button", { name: label })).toBeDisabled();
   });
+
+  it("adds 250ml through the labeled adjustment control", async () => {
+    openDashboard();
+    fireEvent.click(await screen.findByRole("button", { name: "Add 250ml" }));
+    await waitFor(() => expect(loadDaily().waterMl).toBe(250));
+  });
+
+  it("removes 250ml without allowing a negative water total", async () => {
+    saveDaily({ ...loadDaily(), waterMl: 500 });
+    openDashboard();
+    const remove = await screen.findByRole("button", { name: "Remove 250ml" });
+    fireEvent.click(remove);
+    await waitFor(() => expect(loadDaily().waterMl).toBe(250));
+    fireEvent.click(remove);
+    fireEvent.click(remove);
+    await waitFor(() => expect(loadDaily().waterMl).toBe(0));
+  });
 });

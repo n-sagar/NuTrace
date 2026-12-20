@@ -195,42 +195,43 @@ function Dashboard() {
       <p className="text-sm text-muted-foreground">Hey {activePrefs.name}, hope you're doing well</p>
       <CircadianPill resetCountdown={resetCountdown} />
 
-      {/* === SECTION: Top Goal Summary === */}
-      <div className="grid grid-cols-2 gap-4 rounded-2xl border border-border bg-card p-5">
-        <div><div className="flex items-center gap-1 text-sm text-muted-foreground"><Droplet size={14} className="text-water" />Water goal</div><div className="text-xl font-semibold">{activePrefs.waterGoal / 1000}L</div></div>
-        <div><div className="flex items-center gap-1 text-sm text-muted-foreground"><Moon size={14} className="text-sleep" />Sleep goal</div><div className="text-xl font-semibold">{sleepGoalHours}h</div></div>
-      </div>
-
+      {/* Water first — Dec 2026 research: repeat logging was buried beneath read-once goals. */}
+      <div className="flex flex-col gap-5">
       {/* === SECTION: Habit Tracking — Water Card === */}
       {/* Logged milliliters and the active water goal drive the ring; all controls delegate to the shared page update path. */}
-      <div className="rounded-2xl border border-border bg-card p-5">
+      <div className="order-1 rounded-2xl border border-border bg-card p-5 md:order-2">
         <div className="flex items-center justify-between">
           <h2 className="text-muted-foreground">Water</h2>
           {activeDaily.waterMl >= activePrefs.waterGoal && (
             <span className="rounded-full border border-water bg-water/15 px-3 py-1 text-xs font-semibold text-water">Goal Met! 🎉</span>
           )}
         </div>
-        <div className="relative mx-auto my-4 grid size-52 place-items-center">
+        <div className="relative mx-auto my-3 grid size-44 place-items-center md:my-4 md:size-52">
           <svg aria-hidden="true" viewBox="0 0 200 200" className="absolute inset-0 -rotate-90">
             <circle cx="100" cy="100" r="80" fill="none" stroke="var(--border)" strokeWidth="14" />
             <motion.circle cx="100" cy="100" r="80" fill="none" stroke="var(--water)" strokeWidth="14" strokeLinecap="round" strokeDasharray={waterRingCircumference} initial={false} animate={{ strokeDashoffset: waterRingCircumference * (1 - waterProgressRatio) }} transition={{ duration: reducedMotion ? 0 : 0.45, ease: "easeOut" }} />
           </svg>
           <div className="text-center"><div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{(activeDaily.waterMl / 1000).toFixed(2)}L of {activePrefs.waterGoal / 1000}L goal</div><div aria-hidden="true" className="text-4xl tabular-nums"><AnimatedNumber value={activeDaily.waterMl / 1000} format={(n) => `${n.toFixed(2)}L`} /></div><div aria-hidden="true" className="text-sm text-muted-foreground tabular-nums">/ <AnimatedNumber value={activePrefs.waterGoal / 1000} format={(n) => `${+n.toFixed(2)}L`} /> Goal · <AnimatedNumber value={Math.round(waterProgressRatio * 100)} format={(n) => `${Math.round(n)}%`} /></div></div>
         </div>
-        <div className="flex items-center justify-center gap-2">
+        {/* Dec 2026 research: first-time users overlooked icon-only water logging. */}
+        <h3 className="mb-2 text-sm font-medium text-foreground">Log water</h3>
+        <div role="group" aria-label="Log water presets" className="flex items-center justify-center gap-2">
           <QuickAddButton label="+250ml" disabled={activeDaily.waterMl >= MAX_WATER_ML} onAdd={() => addWater(250)} />
           <QuickAddButton label="+500ml" disabled={activeDaily.waterMl >= MAX_WATER_ML} onAdd={() => addWater(500)} />
           <QuickAddButton label="+1L" disabled={activeDaily.waterMl >= MAX_WATER_ML} onAdd={() => addWater(1000)} />
         </div>
-        <div className="mt-3 flex items-center justify-center gap-3">
-          <Button variant="plain" aria-label="Remove 250ml" onClick={() => updateDailyLog({ waterMl: Math.max(0, activeDaily.waterMl - 250) }, playDroplet)} className="grid size-11 place-items-center rounded-full border border-input text-muted-foreground transition hover:text-foreground active:scale-95"><Minus size={16} /></Button>
-          <Button variant="plain" aria-label="Add 250ml" disabled={activeDaily.waterMl >= MAX_WATER_ML} onClick={() => addWater(250)} className="grid size-11 place-items-center rounded-full border border-input text-muted-foreground transition hover:text-foreground disabled:opacity-40"><Plus size={16} /></Button>
+        <div role="group" aria-label="Adjust water by 250ml" className="mt-4">
+          <p className="mb-2 text-xs font-medium text-muted-foreground">Adjust</p>
+          <div className="grid grid-cols-2 gap-2">
+          <Button variant="plain" aria-label="Remove 250ml" onClick={() => updateDailyLog({ waterMl: Math.max(0, activeDaily.waterMl - 250) }, playDroplet)} className="h-auto min-h-11 rounded-full border border-input px-3 py-2 text-sm text-foreground transition hover:bg-muted active:scale-95"><Minus size={16} aria-hidden="true" />250ml</Button>
+          <Button variant="plain" aria-label="Add 250ml" disabled={activeDaily.waterMl >= MAX_WATER_ML} onClick={() => addWater(250)} className="h-auto min-h-11 rounded-full border border-input px-3 py-2 text-sm text-foreground transition hover:bg-muted disabled:opacity-40"><Plus size={16} aria-hidden="true" />250ml</Button>
+          </div>
         </div>
       </div>
 
       {/* === SECTION: Habit Tracking — Sleep Card === */}
       {/* Manual duration/feeling and simulated sync share daily state; progress always uses the active sleep goal. */}
-      <div className="rounded-2xl border border-border bg-card p-5">
+      <div className="order-2 rounded-2xl border border-border bg-card p-5 md:order-3">
         <div className="flex items-center justify-between">
           <h2 className="flex items-center gap-2 text-muted-foreground"><Moon size={16} className="text-sleep" />Sleep</h2>
           <SwitchPrimitive.Root asChild checked={isSleepSynced} onCheckedChange={(syncOn) => updateDailyLog({ syncOn })}>
@@ -307,6 +308,13 @@ function Dashboard() {
             </div>
           </div>
         )}
+      </div>
+      {/* === SECTION: Goal Summary === */}
+      <div className="order-3 grid grid-cols-2 gap-5 rounded-2xl border border-border bg-card px-5 py-6 md:order-1">
+        <div className="space-y-2"><div className="flex items-center gap-2 text-sm text-muted-foreground"><Droplet size={14} className="text-water" />Water goal</div><div className="text-xl font-semibold">{activePrefs.waterGoal / 1000}L</div></div>
+        <div className="space-y-2"><div className="flex items-center gap-2 text-sm text-muted-foreground"><Moon size={14} className="text-sleep" />Sleep goal</div><div className="text-xl font-semibold">{sleepGoalHours}h</div></div>
+      </div>
+
       </div>
       {/* === SECTION: Evening Logging Trigger === */}
       <Button id="wind-down-trigger" variant="plain" aria-haspopup="dialog" aria-expanded={windDownOpen} onClick={() => { playClick(); setWindDownOpen(true); }} className="flex h-auto min-h-14 w-full items-center justify-between gap-3 rounded-2xl border border-border bg-card px-5 py-4 text-left">

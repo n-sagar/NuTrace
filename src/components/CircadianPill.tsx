@@ -104,10 +104,14 @@ export function CircadianPill({ resetCountdown }: { resetCountdown: string }) {
       </div>
     </div>
     {/* === Location row === */}
-    <div className="circadian-glass flex items-center gap-2 border border-border py-1.5 pl-4 pr-1.5">
+    {/* Dec 2026 research: collapse location context so repeat habit logging stays prominent. */}
+    <div className="circadian-glass flex items-center gap-2 border border-border pl-4 pr-1.5">
       <div className="min-w-0 flex-1 text-xs">
-        <p className={`font-medium ${gps ? "text-trend-positive" : "text-foreground"}`}>{gps ? "Hyper-local (GPS)" : "Manual / Estimated"}</p>
-        {!gps && <p className="break-words text-muted-foreground">Estimated · 6am / 6pm{preference?.mode === "manual" ? ` · ${preference.city || preference.timezone}` : " local"}</p>}
+        <p className={`truncate font-medium ${gps ? "text-trend-positive" : "text-foreground"}`} title={gps ? "Hyper-local (GPS)" : `Estimated · 6am / 6pm · ${preference?.mode === "manual" ? preference.city || preference.timezone : "local"}`}>
+          <span>{gps ? "Hyper-local (GPS)" : "Manual / Estimated"}</span>
+          {preference?.mode === "manual" && <span className="font-normal text-muted-foreground"> · {preference.city || preference.timezone}</span>}
+        </p>
+        {!gps && <p className="sr-only">Estimated · 6am / 6pm{preference?.mode === "manual" ? ` · ${preference.city || preference.timezone}` : " local"}</p>}
       </div>
     {mobile ? <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
       <DialogPrimitive.Trigger asChild>{locationTrigger}</DialogPrimitive.Trigger>
